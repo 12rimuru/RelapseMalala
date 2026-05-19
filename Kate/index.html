@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin and Recall: Relapse Edition</title>
+    <style>
+        /* Modern Aesthetic: Sad Boy/Girl Vibe (Midnight and Neon Purple Theme) */
+        :root {
+            --primary-neon: #f472b6;
+            --secondary-neon: #7c3aed;
+            --bg-dark: #0f172a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #311042, #111827);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Changed from center to push content up */
+            min-height: 100vh;
+            margin: 0;
+            color: #f8fafc;
+            overflow-x: hidden;
+            perspective: 1000px;
+            padding: 40px 20px; /* Added more top padding for a lifted look */
+            box-sizing: border-box;
+        }
+
+        /* 1. Ambient Particles Background */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header-section {
+            text-align: center;
+            z-index: 1;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: var(--primary-neon);
+            font-size: 2.2rem;
+            margin: 0 0 5px 0;
+            text-shadow: 0 0 20px rgba(244, 114, 182, 0.8);
+            font-weight: 800;
+        }
+
+        .hugot-line {
+            color: #94a3b8;
+            font-style: italic;
+            font-size: 1rem;
+            padding: 0 10px;
+            transition: opacity 0.5s ease;
+            min-height: 1.5em;
+            max-width: 400px;
+        }
+
+        /* 5. Glassmorphism & Depth */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 420px;
+            box-sizing: border-box;
+            transition: transform 0.1s ease-out;
+            transform-style: preserve-3d;
+            z-index: 2;
+        }
+
+        /* 3. Wheel Ticker */
+        .wheel-outer-wrapper {
+            position: relative;
+            padding: 5px;
+        }
+
+        .ticker {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 35px;
+            background: var(--primary-neon);
+            clip-path: polygon(0% 0%, 100% 0%, 50% 100%);
+            z-index: 10;
+            filter: drop-shadow(0 0 10px var(--primary-neon));
+            transition: transform 0.1s;
+        }
+
+        .ticker.active {
+            transform: translateX(-50%) rotate(-20deg);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            border: 6px solid var(--primary-neon);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: conic-gradient(
+                #3b0764 0% 25%, 
+                #500736 25% 50%, 
+                #1e1b4b 50% 75%, 
+                #020617 75% 100%
+            );
+            box-shadow: 0 0 35px rgba(244, 114, 182, 0.3), inset 0 0 40px rgba(0,0,0,0.8);
+            transform-style: preserve-3d;
+        }
+
+        .wheel-center {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: #0f172a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary-neon);
+            font-size: 1.3rem;
+            box-shadow: 0 0 20px rgba(244, 114, 182, 0.6);
+            border: 2px solid #db2777;
+            z-index: 5;
+        }
+
+        /* Estilo para sa TikTok Video Container */
+        .video-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        #game-video {
+            width: 100%;
+            max-width: 200px;
+            border-radius: 16px;
+            border: 3px solid #a78bfa;
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.5);
+            display: none; 
+            background-color: #000;
+        }
+
+        /* 4. Neon Interactive Button */
+        button {
+            background: linear-gradient(135deg, #db2777, #7c3aed);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(219, 39, 119, 0.7);
+            filter: brightness(1.2);
+        }
+
+        button:hover::after {
+            opacity: 1;
+        }
+
+        button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        button:disabled {
+            background: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+            filter: grayscale(1);
+            opacity: 0.5;
+        }
+
+        .display-box {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #cbd5e1;
+            text-align: center;
+            min-height: 30px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* 2. Glitch Effect for Reveal */
+        @keyframes glitch {
+            0% { transform: translate(0); text-shadow: -2px 0 red, 2px 0 blue; }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); text-shadow: 2px 0 red, -2px 0 blue; }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); text-shadow: -2px 0 red, 2px 0 blue; }
+            100% { transform: translate(0); }
+        }
+
+        /* Unified Result Pop-up */
+        .result-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: 0 0 100px rgba(124, 58, 237, 0.5);
+            border: 2px solid var(--primary-neon);
+            z-index: 200;
+            width: 85%;
+            max-width: 500px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: popInCentered 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .result-title {
+            font-size: 1.2rem;
+            color: var(--primary-neon);
+            margin-bottom: 25px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(244, 114, 182, 0.5);
+            width: 100%;
+        }
+
+        .result-video-wrapper {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid var(--secondary-neon);
+            box-shadow: 0 0 30px rgba(124, 58, 237, 0.4);
+            margin-bottom: 25px;
+            background: #000;
+        }
+
+        #game-video {
+            width: 100%;
+            display: block;
+        }
+
+        .student-reveal-text {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            padding: 25px 50px;
+            border-radius: 30px;
+            box-shadow: 0 0 60px rgba(239, 68, 68, 0.9);
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            display: none;
+            animation: glitch 0.3s infinite;
+            word-wrap: break-word;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        @keyframes popInCentered {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            70% { transform: translate(-50%, -50%) scale(1.1); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        #reveal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            z-index: 150;
+            backdrop-filter: blur(10px);
+        }
+
+        .click-to-close {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin-top: 20px;
+            font-style: italic;
+            cursor: pointer;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-js"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+    <div id="reveal-overlay" onclick="closeReveal()"></div>
+    
+    <div class="result-popup" id="result-popup">
+        <div class="result-title" id="song-display">Hahanap tayo ng kantang tatama sa puso...</div>
+        
+        <div class="result-video-wrapper" id="video-box">
+            <video id="game-video" playsinline></video>
+        </div>
+
+        <div class="student-reveal-text" id="student-display">PAULA!</div>
+        
+        <div class="click-to-close" id="close-hint" onclick="closeReveal()">Click to continue...</div>
+    </div>
+
+    <div class="header-section">
+        <h1>🎵 Spin and Recall 🎵</h1>
+        <div class="hugot-line" id="hugot-text">"Bakit pagdating sa kanta naaalala mo s'ya, pero pagdating sa lesson tila wala kang maunawa"</div>
+    </div>
+
+    <div class="container" id="main-container">
+        <div class="wheel-outer-wrapper">
+            <div class="ticker" id="wheel-ticker"></div>
+            <div class="wheel-container" id="wheel">
+                <div class="wheel-center">💔</div>
+            </div>
+        </div>
+
+        <button id="spin-btn" onclick="spinWheel()">SPIN & PLAY!</button>
+    </div>
+
+    <script>
+        // --- 1. PARTICLES SYSTEM ---
+        const particleCanvas = document.getElementById('particles-js');
+        const pCtx = particleCanvas.getContext('2d');
+        let particles = [];
+        
+        function resize() {
+            particleCanvas.width = window.innerWidth;
+            particleCanvas.height = window.innerHeight;
+        }
+        window.onresize = resize;
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * particleCanvas.width;
+                this.y = particleCanvas.height + 20;
+                this.size = Math.random() * 15 + 5;
+                this.speedY = Math.random() * 1 + 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.type = Math.random() > 0.5 ? '💔' : '💧';
+            }
+            update() {
+                this.y -= this.speedY;
+                if (this.y < -20) this.reset();
+            }
+            draw() {
+                pCtx.globalAlpha = this.opacity;
+                pCtx.font = `${this.size}px Arial`;
+                pCtx.fillText(this.type, this.x, this.y);
+            }
+        }
+
+        for (let i = 0; i < 40; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // --- 5. PARALLAX EFFECT ---
+        const container = document.getElementById('main-container');
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            container.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        // --- 4. DYNAMIC HUGOT LINES ---
+        const hugotLines = [
+            "\"Bakit pagdating sa kanta naaalala mo s'ya, pero pagdating sa lesson tila wala kang maunawa\"",
+            "\"Buti pa yung wheel may slot, pero ikaw sa puso niya, wala na.\"",
+            "\"Relapse malala, pati sa quiz na-tanga.\"",
+            "\"Minsan kanta, madalas siya. Minsan lesson, madalas wala.\"",
+            "\"Sana yung grades ko parang relapse, pabalik-balik sa mataas.\""
+        ];
+        let hugotIndex = 0;
+
+        // --- 6. SAD CONFETTI ---
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettis = [];
+
+        function triggerConfetti() {
+            confettis = [];
+            for (let i = 0; i < 50; i++) {
+                confettis.push({
+                    x: Math.random() * window.innerWidth,
+                    y: -20,
+                    size: Math.random() * 20 + 10,
+                    speedY: Math.random() * 3 + 2,
+                    speedX: (Math.random() - 0.5) * 4,
+                    type: Math.random() > 0.5 ? '💔' : '🥀'
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (confettis.length === 0) return;
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettis.forEach((c, index) => {
+                c.y += c.speedY;
+                c.x += c.speedX;
+                cCtx.font = `${c.size}px Arial`;
+                cCtx.fillText(c.type, c.x, c.y);
+                if (c.y > window.innerHeight) confettis.splice(index, 1);
+            });
+            if (confettis.length > 0) requestAnimationFrame(animateConfetti);
+        }
+
+        // --- GAME LOGIC ---
+        const playlist = [
+            { title: "Paano ba ang mag mahal", letter: "A", file: "musics/mahal.mp4" }, 
+            { title: "Sangalan ng Pag ibig", letter: "B", file: "musics/sangalan.mp4" },
+            { title: "Porque", letter: "C", file: "musics/porque.mp4" },
+            { title: "Pag suko", letter: "D", file: "musics/suko.mp4" },
+            { title: "On Bended Knee", letter: "E", file: "musics/knee.mp4" },
+            { title: "Victims of love", letter: "F", file: "musics/victims.mp4" },
+            { title: "Lips of an angel", letter: "G", file: "musics/angel.mp4" },
+            { title: "In another life", letter: "H", file: "musics/life.mp4" },
+            { title: "all or nothing", letter: "I", file: "musics/nothing.mp4" },
+            { title: "mag hihintay sa'yo", letter: "J", file: "musics/maghihintay.mp4" }
+        ];
+
+        const students = {
+            "A": ["Kyla"], "B": ["May Ann"], "C": ["Stephanie"], "D": ["Paula"], "E": ["Mhaydel"],
+            "F": ["Reingelle"], "G": ["Roxanne"], "H": ["Francisca"], "I": ["Antricia"], "J": ["Denise"]
+        };
+
+        let playedIndexes = []; 
+        const wheel = document.getElementById('wheel');
+        const ticker = document.getElementById('wheel-ticker');
+        const spinBtn = document.getElementById('spin-btn');
+        const songDisplay = document.getElementById('song-display');
+        const studentDisplay = document.getElementById('student-display');
+        const overlay = document.getElementById('reveal-overlay');
+        const resultPopup = document.getElementById('result-popup');
+        const videoBox = document.getElementById('video-box');
+        const closeHint = document.getElementById('close-hint');
+        const hugotDisplay = document.getElementById('hugot-text');
+        const video = document.getElementById('game-video');
+
+        let currentRotation = 0;
+        let chosenSong = null;
+        let safetyTimeout = null;
+
+        function spinWheel() {
+            // Update Hugot Line
+            hugotIndex = (hugotIndex + 1) % hugotLines.length;
+            hugotDisplay.style.opacity = 0;
+            setTimeout(() => {
+                hugotDisplay.innerText = hugotLines[hugotIndex];
+                hugotDisplay.style.opacity = 1;
+            }, 500);
+
+            clearTimeout(safetyTimeout);
+            
+            // Reset Popup state
+            resultPopup.style.display = "none";
+            studentDisplay.style.display = "none";
+            videoBox.style.display = "block";
+            closeHint.style.display = "none";
+            
+            spinBtn.disabled = true;
+
+            if (playedIndexes.length >= playlist.length) playedIndexes = [];
+
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * playlist.length);
+            } while (playedIndexes.includes(randomIndex));
+
+            playedIndexes.push(randomIndex);
+            chosenSong = playlist[randomIndex];
+
+            const spinDuration = 3000;
+            currentRotation += Math.floor(Math.random() * 360) + 1440; 
+            wheel.style.transition = `transform ${spinDuration}ms cubic-bezier(0.1, 0, 0, 1)`;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            // --- 3. TICKER ANIMATION ---
+            let tickerInterval = setInterval(() => {
+                ticker.classList.toggle('active');
+            }, 100);
+            setTimeout(() => clearInterval(tickerInterval), spinDuration);
+
+            setTimeout(() => {
+                // Show Popup
+                resultPopup.style.display = "flex";
+                overlay.style.display = "block";
+                
+                songDisplay.innerText = `🎧 Listening to: ${chosenSong.title}`;
+                video.src = chosenSong.file;
+                
+                video.play()
+                .then(() => {
+                    safetyTimeout = setTimeout(() => handleVideoEnd(), 15000); 
+                })
+                .catch(err => handleVideoEnd());
+            }, spinDuration); 
+        }
+
+        function handleVideoEnd() {
+            clearTimeout(safetyTimeout);
+            video.pause();
+            video.currentTime = 0;
+            
+            // 1. Close the video popup entirely
+            resultPopup.style.display = "none";
+            overlay.style.display = "none";
+            
+            // 2. Wait 1 second for dramatic suspense before revealing the name
+            setTimeout(() => {
+                if (chosenSong) revealStudent(chosenSong.letter); 
+            }, 1000);
+        }
+
+        video.addEventListener('ended', handleVideoEnd);
+
+        function revealStudent(letter) {
+            const studentList = students[letter];
+            
+            // Prepare the popup for the NAME reveal
+            videoBox.style.display = "none"; // Hide video container
+            studentDisplay.style.display = "block"; // Show name container
+            songDisplay.innerText = `💔 Sya na ang pinili ng tadhana... 💔`; 
+            closeHint.style.display = "block";
+
+            if (studentList && studentList.length > 0) {
+                const luckyStudent = studentList[Math.floor(Math.random() * studentList.length)];
+                studentDisplay.innerText = luckyStudent.toUpperCase();
+                triggerConfetti();
+            } else {
+                studentDisplay.innerText = `WALANG TAO!`;
+            }
+
+            // 3. Pop the popup back in with the name
+            resultPopup.style.display = "flex";
+            overlay.style.display = "block";
+            
+            spinBtn.disabled = false;
+        }
+
+        function closeReveal() {
+            resultPopup.style.display = "none";
+            overlay.style.display = "none";
+        }
+    </script>
+</body>
+</html>
